@@ -6,6 +6,8 @@ SmogWise is a daily planning assistant for families and schools facing winter sm
 
 ## Local development
 
+After selecting a forecast, choose a follow-up and press **Ask SmogWise**. The Worker sends the selected AQI, PM2.5 and predefined question to Cloudflare Workers AI. The forecast stays usable if inference is unavailable. The endpoint limits requests to 512 bytes and six valid follow-ups per minute per client IP at each Cloudflare location. Automated tests use a simulated model.
+
 Search for a city, select the intended match, and pick an upcoming forecast time. Times use the selected city's time zone. The browser retrieves public Open-Meteo city and air-quality data on demand and reuses the retrieved forecast when switching hours. Results show US AQI and PM2.5. Run `npm test` for time-zone, missing-value and AQI boundary checks.
 
 Use Node.js 22.12 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed by Wrangler. Choose **Check service status** to request `GET /api/status`.

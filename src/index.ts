@@ -1,6 +1,10 @@
+import { explain, type ExplanationBindings } from "./explanation";
+
 export default {
-  fetch(request: Request): Response {
-    if (new URL(request.url).pathname !== "/api/status") {
+  async fetch(request: Request, env: ExplanationBindings): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (path === "/api/explain") return explain(request, env);
+    if (path !== "/api/status") {
       return Response.json({ error: "Route not found" }, { status: 404 });
     }
 

@@ -22,6 +22,16 @@
       <label for="hour">Activity time in the city</label>
       <select id="hour" disabled></select>
       <p id="result" role="status">Search for your city to see the next 24 hours.</p>
+      <div id="follow-up" hidden>
+        <label for="question">Ask about this forecast</label>
+        <select id="question">
+          <option value="meaning">What does this mean for a family outing?</option>
+          <option value="school">What about an outdoor school game?</option>
+          <option value="particles">What does PM2.5 mean here?</option>
+        </select>
+        <button type="button" id="explain">Ask SmogWise</button>
+        <p id="answer" role="status"></p>
+      </div>
       <small>Regional model forecast from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. City search uses GeoNames.</small>
     </section>
     <a href="/api/status">Check service status</a>

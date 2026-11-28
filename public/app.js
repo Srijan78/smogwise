@@ -8,8 +8,45 @@ let places = [];
 let forecast = [];
 let checked;
 let active;
+const followUp = document.querySelector('#follow-up');
+const question = document.querySelector('#question');
+const explain = document.querySelector('#explain');
+const answer = document.querySelector('#answer');
+let pendingExplanation;
+
+function clearExplanation() {
+  pendingExplanation?.abort();
+  answer.textContent = '';
+  explain.disabled = false;
+}
+
+question.addEventListener('change', clearExplanation);
+explain.addEventListener('click', async () => {
+  const row = forecast[hour.selectedIndex];
+  if (!row || row.aqi === null) return;
+  clearExplanation();
+  pendingExplanation = new AbortController();
+  const { signal } = pendingExplanation;
+  explain.disabled = true;
+  answer.textContent = 'Preparing your explanation…';
+  try {
+    const reply = await fetch('/api/explain', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question.value, aqi: row.aqi, pm: row.pm }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    });
+    const data = await reply.json();
+    if (!signal.aborted) answer.textContent = reply.ok ? data.explanation : data.error;
+  } catch {
+    if (!signal.aborted) answer.textContent = 'AI explanation unavailable. You can still use the forecast above.';
+  } finally {
+    if (!signal.aborted) explain.disabled = false;
+  }
+});
 
 function reset() {
+  clearExplanation();
+  followUp.hidden = true;
   active?.abort();
   active = new AbortController();
   hour.replaceChildren();
@@ -27,8 +64,10 @@ async function load(base, params, signal) {
 }
 
 function display() {
+  clearExplanation();
   const row = forecast[hour.selectedIndex];
   if (!row) return;
+  followUp.hidden = row.aqi === null;
   const place = places[city.selectedIndex];
   const index = row.aqi === null ? 'US AQI unavailable' : 'US AQI ' + row.aqi + ' · ' + category(row.aqi);
   const particles = row.pm === null ? 'PM2.5 unavailable' : 'PM2.5 ' + row.pm + ' µg/m³';
