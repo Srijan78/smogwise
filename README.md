@@ -1,5 +1,7 @@
 # SmogWise
 
+[Open SmogWise](https://smogwise.smogwise.workers.dev/)
+
 SmogWise is a daily planning assistant for families and schools facing winter smog. This starter serves the project homepage and a JSON service status endpoint from Cloudflare Workers.
 
 ## Local development
