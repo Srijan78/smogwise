@@ -47,3 +47,12 @@ input, select, button { font: inherit; padding: .65rem; max-width: 100%; }
 select { width: 100%; }
 button { background: #145749; color: white; border: 0; cursor: pointer; }
 small a { padding: 0; }
+.planner { max-width: 70rem; }
+.columns { display: grid; gap: 1rem; }
+.columns p { font-size: 1rem; }
+.columns input { box-sizing: border-box; width: 100%; }
+.columns button { margin-top: 1rem; }
+.columns h3 { margin-top: 2rem; }
+@media (min-width: 52rem) {
+  .columns { grid-template-columns: minmax(16rem, 2fr) 3fr; align-items: start; }
+}
