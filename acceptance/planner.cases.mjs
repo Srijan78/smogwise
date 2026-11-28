@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import sample from '../fixtures/delhi-school-day.json' with { type: 'json' };
+import { planDay } from '../src/planner.ts';
+
+// Both fixtures describe the same city and activity hour. Only the AQI changes.
+function plan(changes = {}, forecast = sample.forecasts.good) {
+  return planDay({ ...structuredClone(sample.profile), ...changes }, forecast);
+}
+
+test('a very unhealthy forecast moves the game indoors and preserves the pickup and route', () => {
+  const good = plan();
+  const polluted = plan({}, sample.forecasts.veryUnhealthy);
+  assert.equal(good.school.action, 'play-outdoors');
+  assert.equal(polluted.school.action, 'play-indoors');
+  assert.equal(good.school.outdoorMinutes, 30);
+  assert.equal(polluted.school.outdoorMinutes, 0);
+  assert.match(polluted.school.reason, /forecast|AQI|pollution/i);
+  assert.equal(polluted.pickupTime, '15:00');
+  assert.deepEqual(polluted.travel, good.travel);
+  assert.deepEqual(polluted.indoor, good.indoor);
+});
+
+test('distance impact compares both routes and disappears if either input is missing', () => {
+  const baseline = plan();
+  assert.equal(baseline.travel.kmSaved, 3);
+  assert.equal(baseline.travel.action, 'combine-trips');
+  const longer = plan({ combinedKm: 12 });
+  assert.equal(longer.travel.kmSaved, -2);
+  assert.doesNotMatch(longer.travel.reason, /saves? distance|less driving|shorter route/i);
+  for (const field of ['combinedKm', 'separateKm']) {
+    assert.equal(plan({ [field]: null }).travel.kmSaved, null);
+  }
+  assert.deepEqual(longer.school, baseline.school);
+});
+
+test('a parsed bus correction and a bus profile yield the same plan', () => {
+  const original = plan();
+  // The chat adapter supplies a validated field change. Its language parsing is tested separately when built.
+  const correction = { transport: 'bus' };
+  const revised = plan(correction);
+  const formProfile = { ...structuredClone(sample.profile), transport: 'bus', separateKm: null, combinedKm: null };
+  const fromForm = planDay(formProfile, sample.forecasts.good);
+  assert.deepEqual(revised, fromForm);
+  assert.equal(revised.travel.kmSaved, null);
+  assert.notEqual(revised.travel.action, 'combine-trips');
+  assert.equal(revised.extraBudget, 0);
+  assert.equal(revised.pickupTime, '15:00');
+  assert.deepEqual(revised.indoor, original.indoor);
+  assert.deepEqual(revised.school, original.school);
+});
+
+test('removing the hood selects an available no-cost action for candle smoke', () => {
+  const original = plan();
+  const revised = plan({ outdoorVentingHood: false });
+  assert.equal(original.indoor.action, 'use-venting-hood');
+  assert.equal(revised.indoor.action, 'skip-candles');
+  assert.match(revised.indoor.reason, /smoke|particle/i);
+  assert.equal(revised.indoor.extraCost, 0);
+  assert.deepEqual(revised.travel, original.travel);
+  assert.deepEqual(revised.school, original.school);
+});
+
+test('closing the only hall during heavy smog postpones the game', () => {
+  const open = plan({}, sample.forecasts.veryUnhealthy);
+  const closed = plan({ hallAvailable: false }, sample.forecasts.veryUnhealthy);
+  assert.equal(open.school.action, 'play-indoors');
+  assert.equal(closed.school.action, 'postpone');
+  assert.equal(closed.school.outdoorMinutes, 0);
+  assert.match(closed.school.reason, /indoor|hall|room/i);
+  assert.match(closed.school.reason, /later|slot|time|reschedul/i);
+  assert.equal(closed.pickupTime, '15:00');
+  assert.deepEqual(closed.travel, open.travel);
+});

@@ -6,6 +6,8 @@ SmogWise is a daily planning assistant for families and schools facing winter sm
 
 ## Local development
 
+The next milestone is the household and school planner. Its [five acceptance tests](acceptance/planner.cases.mjs) use a [synthetic Delhi school day](fixtures/delhi-school-day.json). Run `npm run test:planner` to check its contract. This suite requires the upcoming `src/planner.ts` implementation. Run `npm test` for the features already shipped.
+
 After selecting a forecast, choose a follow-up and press **Ask SmogWise**. The Worker sends the selected AQI, PM2.5 and predefined question to Cloudflare Workers AI. The forecast stays usable if inference is unavailable. The endpoint limits requests to 512 bytes and six valid follow-ups per minute per client IP at each Cloudflare location. Automated tests use a simulated model.
 
 Search for a city, select the intended match, and pick an upcoming forecast time. Times use the selected city's time zone. The browser retrieves public Open-Meteo city and air-quality data on demand and reuses the retrieved forecast when switching hours. Results show US AQI and PM2.5. Run `npm test` for time-zone, missing-value and AQI boundary checks.

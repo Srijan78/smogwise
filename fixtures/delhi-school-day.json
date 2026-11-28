@@ -1,0 +1,33 @@
+{
+  "description": "Synthetic Delhi school day for repeatable planner scenarios",
+  "profile": {
+    "city": "Delhi",
+    "timeZone": "Asia/Kolkata",
+    "pickupTime": "15:00",
+    "extraBudget": 0,
+    "transport": "car",
+    "errandsFitPickup": true,
+    "separateKm": 10,
+    "combinedKm": 7,
+    "outdoorVentingHood": true,
+    "burnsCandles": true,
+    "gameTime": "15:00",
+    "gameMinutes": 30,
+    "hallAvailable": true,
+    "alternativeGameTimes": []
+  },
+  "forecasts": {
+    "good": {
+      "source": "Sample",
+      "city": "Delhi",
+      "localTime": "15:00",
+      "usAqi": 42
+    },
+    "veryUnhealthy": {
+      "source": "Sample",
+      "city": "Delhi",
+      "localTime": "15:00",
+      "usAqi": 240
+    }
+  }
+}
