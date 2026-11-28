@@ -40,3 +40,10 @@ a:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
+
+section { background: white; padding: clamp(1rem, 4vw, 2rem); border-radius: 1rem; }
+label { display: block; font-weight: 600; margin-top: 1rem; margin-bottom: .35rem; }
+input, select, button { font: inherit; padding: .65rem; max-width: 100%; }
+select { width: 100%; }
+button { background: #145749; color: white; border: 0; cursor: pointer; }
+small a { padding: 0; }

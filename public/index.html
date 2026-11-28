@@ -10,7 +10,22 @@
   <main>
     <h1>SmogWise</h1>
     <p>A daily planning assistant for families and schools facing winter smog.</p>
+    <section aria-labelledby="forecast-title">
+      <h2 id="forecast-title">Plan around the air forecast</h2>
+      <form>
+        <label for="query">City or town</label>
+        <input id="query" name="query" type="search" value="Delhi" minlength="2" maxlength="100" required>
+        <button>Find forecast</button>
+      </form>
+      <label for="city">Matching city</label>
+      <select id="city" disabled></select>
+      <label for="hour">Activity time in the city</label>
+      <select id="hour" disabled></select>
+      <p id="result" role="status">Search for your city to see the next 24 hours.</p>
+      <small>Regional model forecast from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. City search uses GeoNames.</small>
+    </section>
     <a href="/api/status">Check service status</a>
   </main>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
