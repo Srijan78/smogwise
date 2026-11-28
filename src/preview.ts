@@ -8,32 +8,52 @@ function distance(params: URLSearchParams, name: string, fallback: number) {
   return raw.trim() && Number.isFinite(value) && value >= 0 && value <= 1000 ? value : null;
 }
 
-export function preview(params: URLSearchParams) {
+type LiveContext = Awaited<ReturnType<typeof import("./live-context").liveContext>>;
+
+function escapeText(text: string) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+export function preview(params: URLSearchParams, live?: LiveContext) {
   const poor = params.get("air") !== "good";
   const bus = params.get("transport") === "bus";
   const hall = params.get("hall") !== "closed";
   const hood = params.get("hood") !== "absent";
-  const separateKm = distance(params, "separate", sample.profile.separateKm);
-  const combinedKm = distance(params, "combined", sample.profile.combinedKm);
-  const plan = planDay({ ...sample.profile, transport: bus ? "bus" : "car", hallAvailable: hall,
-    outdoorVentingHood: hood, separateKm, combinedKm }, poor ? sample.forecasts.veryUnhealthy : sample.forecasts.good);
+  const separateKm = live && !params.has("separate") ? null : distance(params, "separate", sample.profile.separateKm);
+  const combinedKm = live && !params.has("combined") ? null : distance(params, "combined", sample.profile.combinedKm);
+  const pickup = params.get("pickup") ?? "15:00";
+  const pickupTime = /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(pickup) ? pickup : "15:00";
+  const minutes = Math.max(1, Math.min(180, Math.round(distance(params, "minutes", 30) || 30)));
+  const budget = distance(params, "budget", 0) ?? 0;
+  const candles = params.get("candles") !== "no";
+  const fits = params.get("fits") !== "no";
+  const forecast = live ?? (poor ? sample.forecasts.veryUnhealthy : sample.forecasts.good);
+  const title = escapeText(forecast.city) + " school day";
+  const plan = planDay({ ...sample.profile, city: forecast.city, gameTime: forecast.localTime, pickupTime, extraBudget: budget,
+    gameMinutes: minutes, burnsCandles: candles, errandsFitPickup: fits, transport: bus ? "bus" : "car", hallAvailable: hall,
+    outdoorVentingHood: hood, separateKm, combinedKm }, forecast);
 
   // All rendered values are static labels, validated numbers or planner-owned text.
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Delhi school-day planner · SmogWise</title><link rel="stylesheet" href="/styles.css"></head>
-    <body><main class="planner"><a href="/">← Live city forecast</a><h1>Delhi school day</h1>
-    <p>Sample scenario · 3 pm pickup · 30-minute school game · ₹0 extra budget</p>
+    <title>${title} planner · SmogWise</title><link rel="stylesheet" href="/styles.css"></head>
+    <body><main class="planner"><a href="/">← Live city forecast</a><h1>${title}</h1>
+    <p>${live ? `Live forecast · ${escapeText(live.label)} (${escapeText(live.zone)}) · US AQI ${live.usAqi ?? "unavailable"} · Open-Meteo / CAMS` : "Sample scenario · Delhi"}<br>Pickup ${pickupTime} · ${minutes}-minute school game · ₹${budget} extra budget</p>
     <div class="columns"><section><h2>Adjust the day</h2><form method="get" action="/planner">
-    <label for="air">Sample game-hour forecast</label><select id="air" name="air">
+    ${live ? `<input type="hidden" name="place" value="${live.place}"><input type="hidden" name="instant" value="${live.instant}">` : `<label for="air">Sample game-hour forecast</label><select id="air" name="air">
     <option value="poor" ${poor ? "selected" : ""}>US AQI 240 · Very Unhealthy</option>
-    <option value="good" ${poor ? "" : "selected"}>US AQI 42 · Good</option></select>
+    <option value="good" ${poor ? "" : "selected"}>US AQI 42 · Good</option></select>`}
+    <label for="pickup">Fixed pickup time</label><input id="pickup" name="pickup" required type="time" value="${pickupTime}">
+    <label for="minutes">School game duration (minutes)</label><input id="minutes" name="minutes" type="number" min="1" max="180" value="${minutes}">
+    <label for="budget">Extra budget (INR)</label><input id="budget" name="budget" type="number" min="0" max="1000" step=".01" value="${budget}">
+    <label for="fits">Does the grocery stop fit the pickup?</label><select id="fits" name="fits"><option>Yes</option><option value="no" ${fits ? "" : "selected"}>No</option></select>
     <label for="transport">Pickup transport</label><select id="transport" name="transport">
     <option value="car">Car</option><option value="bus" ${bus ? "selected" : ""}>Bus</option></select>
     <label for="separate">Separate outings (km)</label><input type="number" min="0" max="1000" step="0.01" id="separate" name="separate" value="${separateKm ?? ""}">
     <label for="combined">Combined outing (km)</label><input type="number" min="0" max="1000" step="0.01" id="combined" name="combined" value="${combinedKm ?? ""}">
     <label for="hall">School hall</label><select id="hall" name="hall"><option value="open">Available</option><option value="closed" ${hall ? "" : "selected"}>Closed</option></select>
     <label for="hood">Outdoor-venting kitchen hood</label><select id="hood" name="hood"><option value="available">Available</option><option value="absent" ${hood ? "" : "selected"}>Unavailable</option></select>
+    <label for="candles">Does your household burn candles?</label><select id="candles" name="candles"><option>Yes</option><option value="no" ${candles ? "" : "selected"}>No</option></select>
     <button>Update plan</button></form></section>
     <section aria-labelledby="plan"><h2 id="plan">Your day plan</h2>
     <h3>School game</h3><p>${plan.school.reason}</p>

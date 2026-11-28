@@ -1,4 +1,5 @@
 import { explain, type ExplanationBindings } from "./explanation";
+import { liveContext } from "./live-context";
 import { preview } from "./preview";
 
 export default {
@@ -14,7 +15,15 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
 
-    const response = path === "/planner" ? preview(url.searchParams) : Response.json(
+    let context;
+    if (path === "/planner" && (url.searchParams.has("place") || url.searchParams.has("instant"))) {
+      try {
+        context = await liveContext(url.searchParams);
+      } catch {
+        return new Response('Live forecast unavailable for this hour. <a href="/">Choose a city and upcoming hour</a>.', { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+      }
+    }
+    const response = path === "/planner" ? preview(url.searchParams, context) : Response.json(
       { service: "smogwise", status: "ok" },
       { headers: { "Cache-Control": "no-store" } },
     );

@@ -4,6 +4,7 @@ const form = document.querySelector('form');
 const city = document.querySelector('#city');
 const hour = document.querySelector('#hour');
 const result = document.querySelector('#result');
+const livePlan = document.querySelector('#live-plan');
 let places = [];
 let forecast = [];
 let checked;
@@ -47,6 +48,7 @@ explain.addEventListener('click', async () => {
 function reset() {
   clearExplanation();
   followUp.hidden = true;
+  livePlan.hidden = true;
   active?.abort();
   active = new AbortController();
   hour.replaceChildren();
@@ -69,6 +71,8 @@ function display() {
   if (!row) return;
   followUp.hidden = row.aqi === null;
   const place = places[city.selectedIndex];
+  livePlan.href = '/planner?' + new URLSearchParams({ place: place.id, instant: row.time });
+  livePlan.hidden = false;
   const index = row.aqi === null ? 'US AQI unavailable' : 'US AQI ' + row.aqi + ' · ' + category(row.aqi);
   const particles = row.pm === null ? 'PM2.5 unavailable' : 'PM2.5 ' + row.pm + ' µg/m³';
   result.textContent = place.name + ' · ' + localHour(row.time, place.timezone) + ' — ' + index + '. ' + particles + '. Last checked ' + localHour(checked, place.timezone) + '.';
