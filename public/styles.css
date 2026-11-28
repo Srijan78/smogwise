@@ -1,0 +1,42 @@
+:root {
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #163d36;
+  background: #eff4ef;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+
+main {
+  margin: 2rem clamp(1.5rem, 10vw, 10rem);
+  max-width: 38rem;
+  border-top: 2px solid #477469;
+  padding-top: 2rem;
+}
+
+h1 {
+  font-size: clamp(3rem, 9vw, 6rem);
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+
+p {
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  line-height: 1.5;
+}
+
+a {
+  display: inline-block;
+  padding-block: 0.75rem;
+  color: #145749;
+  text-underline-offset: 0.25em;
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
