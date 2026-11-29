@@ -36,8 +36,8 @@ a {
   text-underline-offset: 0.25em;
 }
 
-a:focus-visible {
-  outline: 3px solid currentColor;
+:focus-visible {
+  outline: 3px solid #174caa;
   outline-offset: 4px;
 }
 
@@ -47,7 +47,7 @@ input, select, button { font: inherit; padding: .65rem; max-width: 100%; }
 select { width: 100%; }
 button { background: #145749; color: white; border: 0; cursor: pointer; }
 small a { padding: 0; }
-[hidden] { display: none !important; }
+[hidden] { display: none; }
 .planner { max-width: 70rem; }
 .columns { display: grid; gap: 1rem; }
 .columns p { font-size: 1rem; }

@@ -11,9 +11,12 @@
     "test:planner": "node --experimental-strip-types --test acceptance/planner.cases.mjs",
     "dev": "wrangler dev --local",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && wrangler deploy --dry-run --outdir dist"
+    "build": "npm run typecheck && wrangler deploy --dry-run --outdir dist",
+    "lint": "biome lint --diagnostic-level=warn --error-on-warnings src public test acceptance",
+    "check": "npm run lint && npm test && npm run build"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "typescript": "7.0.2",
     "wrangler": "4.169.0"
   }

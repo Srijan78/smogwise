@@ -54,14 +54,14 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
     <label for="hall">School hall</label><select id="hall" name="hall"><option value="open">Available</option><option value="closed" ${hall ? "" : "selected"}>Closed</option></select>
     <label for="hood">Outdoor-venting kitchen hood</label><select id="hood" name="hood"><option value="available">Available</option><option value="absent" ${hood ? "" : "selected"}>Unavailable</option></select>
     <label for="candles">Does your household burn candles?</label><select id="candles" name="candles"><option>Yes</option><option value="no" ${candles ? "" : "selected"}>No</option></select>
-    <button>Update plan</button></form></section>
+    <button type="submit">Update plan</button></form></section>
     <section aria-labelledby="plan"><h2 id="plan">Your day plan</h2>
     <h3>School game</h3><p data-topic="school">${plan.school.reason}</p>
     <h3>Pickup and groceries</h3><p data-topic="travel">${plan.travel.reason}</p>
     <h3>Indoor air</h3><p data-topic="indoor">${plan.indoor.reason}</p>
     <form id="plan-chat"><label for="change">Change or explain this plan</label>
     <input id="change" name="message" placeholder="We take the bus and the hall is closed" maxlength="300" required>
-    <button>Ask SmogWise</button></form><p id="chat-status" role="status"></p>
+    <button type="submit">Ask SmogWise</button></form><p id="chat-status" role="status"></p>
     </section></div></main><script type="module" src="/plan-edit.js"></script></body></html>`,
     {headers: {"Content-Type":"text/html; charset=utf-8"}});
 }

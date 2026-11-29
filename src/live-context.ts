@@ -36,7 +36,10 @@ export function createLiveContext(fetchData = fetch, clock = Date.now) {
     const cached = entries.get(key);
     if (cached && cached.expires > now) return cached.value;
     const value = await loadContext(place, instant, fetchData);
-    if (entries.size >= 128 && !entries.has(key)) entries.delete(entries.keys().next().value!);
+    if (entries.size >= 128 && !entries.has(key)) {
+      const oldest = entries.keys().next();
+      if (!oldest.done) entries.delete(oldest.value);
+    }
     entries.set(key, { expires: now + 15 * 60000, value });
     return value;
   };

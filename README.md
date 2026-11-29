@@ -21,3 +21,7 @@ The city forecast selector expires after 15 minutes or when the selected hour pa
 Use Node.js 22.12 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed by Wrangler. Choose **Check service status** to request `GET /api/status`.
 
 Run `npm run build` to type-check the Worker and create a local deployment bundle in `dist/`. Wrangler serves static files from `public/`.
+
+## Release check
+
+From a clean checkout, run `npm ci` followed by `npm run check`. This lints the application and tests, runs the offline test suite, checks TypeScript, and builds the production Worker in dry-run mode. GitHub Actions runs the same check on every push to main. The check requires no API keys.

@@ -18,7 +18,7 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
 
-    let context;
+    let context: Awaited<ReturnType<typeof liveContext>> | undefined;
     if (path === "/planner" && (url.searchParams.has("place") || url.searchParams.has("instant"))) {
       try {
         context = await liveContext(url.searchParams);

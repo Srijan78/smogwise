@@ -46,10 +46,11 @@ export async function handleAI(
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
     return error("Send a JSON request.", 415);
   }
-  let input;
+  let input: Record<string, unknown>;
   try {
-    input = await readInput(request, maxBytes);
-    if (!input || typeof input !== "object" || Array.isArray(input)) return error("Expected a JSON object.", 400);
+    const parsed: unknown = await readInput(request, maxBytes);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return error("Expected a JSON object.", 400);
+    input = parsed as Record<string, unknown>;
   } catch (cause) {
     return error("Invalid JSON request.", cause instanceof RangeError ? 413 : 400);
   }
