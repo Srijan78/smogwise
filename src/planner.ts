@@ -1,17 +1,17 @@
 export interface DayProfile {
   city: string;
-  pickupTime: string;
-  extraBudget: number;
-  transport: string;
-  errandsFitPickup: boolean;
+  pickupTime: string | null;
+  extraBudget: number | null;
+  transport: string | null;
+  errandsFitPickup: boolean | null;
   separateKm: number | null;
   combinedKm: number | null;
-  outdoorVentingHood: boolean;
-  burnsCandles: boolean;
-  hallAvailable: boolean;
+  outdoorVentingHood: boolean | null;
+  burnsCandles: boolean | null;
+  hallAvailable: boolean | null;
   gameTime: string;
-  gameMinutes: number;
-  alternativeGameTimes: readonly string[];
+  gameMinutes: number | null;
+  alternativeGameTimes: readonly string[] | null;
 }
 
 interface Forecast {
@@ -22,9 +22,11 @@ interface Forecast {
 
 function travel(profile: DayProfile) {
   const { separateKm, combinedKm } = profile;
+  if (profile.transport === null) return { action: "ask-transport", kmSaved: null, reason: "How will you travel for pickup?" };
   if (profile.transport !== "car") {
     return { action: "use-existing-trip", kmSaved: null, reason: "Use the existing journey for pickup. Add the grocery stop only if it fits the route and fare." };
   }
+  if (profile.errandsFitPickup === null) return { action: "ask-fit", kmSaved: null, reason: "Does the grocery stop fit your pickup?" };
   if (!profile.errandsFitPickup) {
     return { action: "keep-pickup", kmSaved: null, reason: "The errand would interfere with the fixed pickup time." };
   }
@@ -48,6 +50,7 @@ function indoor(profile: DayProfile) {
   if (profile.burnsCandles) {
     return { action: "skip-candles", reason: "Leave the candles unlit today to remove one source of indoor smoke.", extraCost: 0 };
   }
+  if (profile.outdoorVentingHood === null || profile.burnsCandles === null) return { action: "ask-source", extraCost: 0, reason: "Does your household burn candles? Set this in Home to tailor the indoor plan." };
   return { action: "check-sources", reason: "Check which cooking or smoke sources are present before choosing an indoor action.", extraCost: 0 };
 }
 
@@ -63,9 +66,11 @@ function school(profile: DayProfile, forecast: Forecast) {
   if (aqi <= 150) {
     return { action: "adapt-game", outdoorMinutes: null, reason: "The forecast is Unhealthy for Sensitive Groups. Shorten strenuous play and plan more breaks." };
   }
+  if (profile.hallAvailable === null) return { action: "ask-hall", outdoorMinutes: null, reason: "Is an indoor school hall available for the game?" };
   if (profile.hallAvailable) {
-    return { action: "play-indoors", outdoorMinutes: 0, reason: `The game-hour AQI is ${aqi}. Moving the game to the available hall removes ${profile.gameMinutes} scheduled outdoor minutes.` };
+    return { action: "play-indoors", outdoorMinutes: 0, reason: profile.gameMinutes === null ? "Move the game into the available hall to avoid outdoor play at this hour." : `The game-hour AQI is ${aqi}. Moving the game to the available hall removes ${profile.gameMinutes} scheduled outdoor minutes.` };
   }
+  if (profile.alternativeGameTimes === null) return { action: "check-slot", outdoorMinutes: null, reason: "The hall is closed. Is a later slot available? Check its forecast before rescheduling." };
   return { action: "postpone", outdoorMinutes: 0, reason: profile.alternativeGameTimes.length
     ? "The indoor hall is closed. Check the forecast for an available later slot before rescheduling."
     : "The indoor hall is closed and there is no later slot today. Postpone the outdoor game." };
