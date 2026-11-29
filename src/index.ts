@@ -1,4 +1,6 @@
-import { explain, type ExplanationBindings } from "./explanation";
+import type { ExplanationBindings } from "./ai";
+import { explain } from "./explanation";
+import { planEdit } from "./plan-edit";
 import { liveContext } from "./live-context";
 import { preview } from "./preview";
 
@@ -7,6 +9,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/api/explain") return explain(request, env);
+    if (path === "/api/plan-edit") return planEdit(request, env);
     if (path !== "/api/status" && path !== "/planner") {
       return Response.json({ error: "Route not found" }, { status: 404 });
     }

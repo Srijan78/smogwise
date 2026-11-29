@@ -39,7 +39,7 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
     <title>${title} planner · SmogWise</title><link rel="stylesheet" href="/styles.css"></head>
     <body><main class="planner"><a href="/">← Live city forecast</a><h1>${title}</h1>
     <p>${live ? `Live forecast · ${escapeText(live.label)} (${escapeText(live.zone)}) · US AQI ${live.usAqi ?? "unavailable"} · Open-Meteo / CAMS` : "Sample scenario · Delhi"}<br>Pickup ${pickupTime} · ${minutes}-minute school game · ₹${budget} extra budget</p>
-    <div class="columns"><section><h2>Adjust the day</h2><form method="get" action="/planner">
+    <div class="columns"><section><h2>Adjust the day</h2><form id="day-fields" method="get" action="/planner">
     ${live ? `<input type="hidden" name="place" value="${live.place}"><input type="hidden" name="instant" value="${live.instant}">` : `<label for="air">Sample game-hour forecast</label><select id="air" name="air">
     <option value="poor" ${poor ? "selected" : ""}>US AQI 240 · Very Unhealthy</option>
     <option value="good" ${poor ? "" : "selected"}>US AQI 42 · Good</option></select>`}
@@ -56,8 +56,12 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
     <label for="candles">Does your household burn candles?</label><select id="candles" name="candles"><option>Yes</option><option value="no" ${candles ? "" : "selected"}>No</option></select>
     <button>Update plan</button></form></section>
     <section aria-labelledby="plan"><h2 id="plan">Your day plan</h2>
-    <h3>School game</h3><p>${plan.school.reason}</p>
-    <h3>Pickup and groceries</h3><p>${plan.travel.reason}</p>
-    <h3>Indoor air</h3><p>${plan.indoor.reason}</p></section></div></main></body></html>`,
+    <h3>School game</h3><p data-topic="school">${plan.school.reason}</p>
+    <h3>Pickup and groceries</h3><p data-topic="travel">${plan.travel.reason}</p>
+    <h3>Indoor air</h3><p data-topic="indoor">${plan.indoor.reason}</p>
+    <form id="plan-chat"><label for="change">Change or explain this plan</label>
+    <input id="change" name="message" placeholder="We take the bus and the hall is closed" maxlength="300" required>
+    <button>Ask SmogWise</button></form><p id="chat-status" role="status"></p>
+    </section></div></main><script type="module" src="/plan-edit.js"></script></body></html>`,
     {headers: {"Content-Type":"text/html; charset=utf-8"}});
 }
