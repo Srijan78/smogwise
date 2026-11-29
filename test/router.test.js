@@ -67,3 +67,23 @@ test("router handles missing routes, methods and sample rendering", async () => 
 		if (method === "HEAD") assert.equal(await response.text(), "");
 	}
 });
+
+test("walkthrough names the real planner groups and homepage status link", async () => {
+	const readme = await readFile(
+		new URL("../README.md", import.meta.url),
+		"utf8",
+	);
+	const home = await readFile(
+		new URL("../public/index.html", import.meta.url),
+		"utf8",
+	);
+	const plan = await (
+		await worker.fetch(new Request("https://example.org/planner"), {})
+	).text();
+	for (const name of ["School", "Home"]) {
+		assert.ok(readme.includes("**" + name + "**"));
+		assert.ok(plan.includes("<summary>" + name + "</summary>"));
+	}
+	assert.ok(readme.includes("**Service status**"));
+	assert.match(home, /Service status/);
+});

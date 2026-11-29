@@ -9,13 +9,13 @@ SmogWise is a daily planning assistant for families and schools facing winter sm
 Open the [Delhi school-day planner](https://smogwise.smogwise.workers.dev/planner). The labeled sample works without a city lookup.
 
 1. At sample US AQI 240, the planner moves a 30-minute game into the available hall. Combining pickup and groceries reduces the entered route from 10 km to 7 km. The indoor card explains how an outdoor-venting hood carries cooking particles outside.
-2. Choose sample US AQI 42 and press **Update plan**. The game can stay outdoors. Switch back to 240 and update.
+2. Expand **School** and choose sample US AQI 42 and press **Update plan**. The game can stay outdoors. Switch back to 240 and update.
 3. Enter **We take the bus and the school hall is closed** and press **Ask SmogWise**. The planner drops the driving estimate, suggests using the existing bus journey, and postpones the game. Pickup stays at 15:00.
-4. Set **Outdoor-venting kitchen hood** to **Unavailable** and update. In this candle-burning household the indoor suggestion changes to leaving candles unlit, removing one source of smoke.
+4. Expand **Home** and set **Outdoor-venting kitchen hood** to **Unavailable** and update. In this candle-burning household the indoor suggestion changes to leaving candles unlit, removing one source of smoke.
 
 ## Chosen vertical and assumptions
 
-**Severe winter smog and urban air pollution.** The example follows a family coordinating a fixed school pickup, a grocery trip and a school game. The editable Delhi sample assumes zero extra budget, an available hall and no later game slot. Route distances come from the household. The travel impact is distance, and the school impact is scheduled outdoor minutes. Personal exposure and emissions would require additional measurements.
+**Severe winter smog and urban air pollution.** The example follows a family coordinating a fixed school pickup, a grocery trip and a school game. The editable Delhi sample assumes zero extra budget, an available hall and no later game slot. Live plans start with unknown household equipment, travel, timing and budget. Existing URL parameters supply explicit values. Closing a live hall prompts a check for a later slot. The Delhi fixture alone starts with a known schedule and no later slot. A positive INR budget enables an optional hood-filter maintenance suggestion subject to the manual and actual price. Route distances come from the household. The travel impact is distance, and the school impact is scheduled outdoor minutes. Personal exposure and emissions would require additional measurements.
 
 ## Approach and logic
 
@@ -29,16 +29,20 @@ After selecting a forecast, choose a follow-up and press **Ask SmogWise**. The W
 
 Search for a city, select the intended match, and pick an upcoming forecast time. Times use the selected city's time zone. The browser retrieves public Open-Meteo city and air-quality data on demand and reuses the retrieved forecast when switching hours. Results show US AQI and PM2.5. Run `npm test` for time-zone, missing-value and AQI boundary checks.
 
-On the planner, try **We take the bus and the school hall is closed**. Workers AI interprets the sentence, the server validates every changed field, and the shared planner recalculates the recommendations. Ask **Why the travel suggestion?** to see the reason from the displayed plan. An ambiguous request asks for clarification. Enter a complete correction to try again. Both AI features share the rate limit.
+On the planner, try **We take the bus and the school hall is closed**. Workers AI interprets the sentence, the server validates every changed field, and the shared planner recalculates the recommendations. Ask **Why the travel suggestion?** to see the reason from the displayed plan. An ambiguous request asks for clarification. Reply to the clarification; the current question and preceding request accompany the answer. Both AI features share the rate limit.
 
 The city forecast selector expires after 15 minutes or when the selected hour passes. Within a warm Worker, changing the budget or another planner field reuses the same city and hour for up to 15 minutes. A cold Worker fetches again. If the provider is down, the planner offers another city search and a labeled sample. A missing AQI leaves the school activity decision open.
 
 ## Local development
 
-Use Node.js 22.12 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed by Wrangler. Choose **Check service status** to request `GET /api/status`.
+Use Node.js 22.12 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed by Wrangler. Choose **Service status** to request `GET /api/status`.
 
 Run `npm run build` to type-check the Worker and create a local deployment bundle in `dist/`. Wrangler serves static files from `public/`.
 
 ## Release check
 
 From a clean checkout, run `npm ci` followed by `npm run check`. This lints the application and tests, runs the offline test suite, checks TypeScript, and builds the production Worker in dry-run mode. GitHub Actions runs the same check on every push to main. The check requires no API keys.
+
+The planner renderer reads location and profile inputs in src/preview.ts. Rules live in src/planner.ts. src/plan-edit.ts validates conversational changes, while public/plan-edit.js applies them and displays explanations.
+
+Run `npm run coverage` for source-only coverage, including unloaded browser modules. The release baseline after formatting was 70.64% lines, 85.04% branches and 92.59% functions. The release check also verifies formatting.
