@@ -8,6 +8,7 @@ const livePlan = document.querySelector('#live-plan');
 let places = [];
 let forecast = [];
 let checked;
+let expiryTimer;
 let active;
 const followUp = document.querySelector('#follow-up');
 const question = document.querySelector('#question');
@@ -46,6 +47,7 @@ explain.addEventListener('click', async () => {
 });
 
 function reset() {
+  clearTimeout(expiryTimer);
   clearExplanation();
   followUp.hidden = true;
   livePlan.hidden = true;
@@ -65,10 +67,19 @@ async function load(base, params, signal) {
   return reply.json();
 }
 
+function expireForecast() {
+  reset();
+  result.textContent = 'This forecast selection has expired. Search again for upcoming hours.';
+}
+
 function display() {
   clearExplanation();
   const row = forecast[hour.selectedIndex];
   if (!row) return;
+  clearTimeout(expiryTimer);
+  const remaining = Math.min(row.time, checked + 15 * 60000) - Date.now();
+  if (remaining <= 0) { expireForecast(); return; }
+  expiryTimer = setTimeout(expireForecast, remaining);
   followUp.hidden = row.aqi === null;
   const place = places[city.selectedIndex];
   livePlan.href = '/planner?' + new URLSearchParams({ place: place.id, instant: row.time });

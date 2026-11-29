@@ -1,4 +1,5 @@
 export function upcomingHours(hourly, now = Date.now()) {
+  if (!Array.isArray(hourly?.time)) return [];
   return hourly.time.flatMap((seconds, i) => {
     const time = seconds * 1000;
     if (!Number.isFinite(seconds) || time < now || time >= now + 86400000) return [];

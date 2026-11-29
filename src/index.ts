@@ -1,7 +1,7 @@
 import type { ExplanationBindings } from "./ai";
 import { explain } from "./explanation";
 import { planEdit } from "./plan-edit";
-import { liveContext } from "./live-context";
+import { InvalidForecastHour, liveContext } from "./live-context";
 import { preview } from "./preview";
 
 export default {
@@ -22,8 +22,10 @@ export default {
     if (path === "/planner" && (url.searchParams.has("place") || url.searchParams.has("instant"))) {
       try {
         context = await liveContext(url.searchParams);
-      } catch {
-        return new Response('Live forecast unavailable for this hour. <a href="/">Choose a city and upcoming hour</a>.', { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+      } catch (cause) {
+        const invalid = cause instanceof InvalidForecastHour;
+        const reason = invalid ? "This selection needs a valid city and an upcoming forecast hour." : "The forecast provider is unavailable. Please try again.";
+        return new Response(reason + ' <a href="/">Choose a city and upcoming hour</a> or <a href="/planner">try the labeled Delhi sample</a>.', { status: invalid ? 400 : 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
     }
     const response = path === "/planner" ? preview(url.searchParams, context) : Response.json(

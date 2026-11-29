@@ -37,3 +37,16 @@ test('rejects empty and excessively long messages', async () => {
     assert.equal((await interpret({}, message)).status, 400);
   }
 });
+
+test('malformed model output returns an actionable error without any changes', async () => {
+  const request = new Request('https://example.org/api/plan-edit', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'We take the bus.' }),
+  });
+  const response = await planEdit(request, {
+    AI_LIMIT: { limit: async () => ({ success: true }) },
+    AI: { run: async () => ({ response: '{incomplete' }) },
+  });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /edit the plan manually/);
+});

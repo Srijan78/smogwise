@@ -14,6 +14,8 @@ Search for a city, select the intended match, and pick an upcoming forecast time
 
 On the planner, try **We take the bus and the school hall is closed**. Workers AI interprets the sentence, the server validates every changed field, and the shared planner recalculates the recommendations. Ask **Why the travel suggestion?** to see the reason from the displayed plan. An ambiguous request asks for clarification. Enter a complete correction to try again. Both AI features share the rate limit.
 
+The city forecast selector expires after 15 minutes or when the selected hour passes. Within a warm Worker, changing the budget or another planner field reuses the same city and hour for up to 15 minutes. A cold Worker fetches again. If the provider is down, the planner offers another city search and a labeled sample. A missing AQI leaves the school activity decision open.
+
 ## Local development
 
 Use Node.js 22.12 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed by Wrangler. Choose **Check service status** to request `GET /api/status`.
