@@ -45,4 +45,14 @@ From a clean checkout, run `npm ci` followed by `npm run check`. This lints the 
 
 The planner renderer reads location and profile inputs in src/preview.ts. Rules live in src/planner.ts. src/plan-edit.ts validates conversational changes, while public/plan-edit.js applies them and displays explanations.
 
-Run `npm run coverage` for source-only coverage, including unloaded browser modules. The release baseline after formatting was 70.64% lines, 85.04% branches and 92.59% functions. The release check also verifies formatting.
+Run `npm run check` to verify formatting and run the source-only coverage report. Unloaded browser modules count toward the totals.
+
+| Scope | Lines | Branches | Functions |
+| --- | ---: | ---: | ---: |
+| All application code | 70.64% | 85.00% | 92.59% |
+| Core (`src/`, including the planner, Worker, renderer and adapters) | 92.26% | 85.81% | 100.00% |
+| Browser modules (`public/*.js`) | 13.77% | 72.22% | 60.00% |
+
+`public/app.js` has no unit tests. The forecast helpers in `public/forecast.js` have direct unit tests. The UI tests execute `public/plan-edit.js` in a simulated browser context, and the coverage report attributes no lines to that module.
+
+Production dependencies have zero known vulnerabilities; the development dependency tree has four moderate findings that do not ship in the Worker bundle.
