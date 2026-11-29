@@ -4,9 +4,26 @@
 
 SmogWise is a daily planning assistant for families and schools facing winter smog. It combines a city forecast with household and school constraints to suggest changes to travel, school activities and indoor routines.
 
-## Using the assistant
+## One-minute sample walkthrough
 
-Use the [school-day preview](https://smogwise.smogwise.workers.dev/planner) to compare two labeled sample forecasts, travel distances, equipment and school hall availability. The shared planner runs offline in [five decision tests](acceptance/planner.cases.mjs) using the [Delhi sample profile](fixtures/delhi-school-day.json). Run `npm test` for all tests or `npm run test:planner` for those five scenarios.
+Open the [Delhi school-day planner](https://smogwise.smogwise.workers.dev/planner). The labeled sample works without a city lookup.
+
+1. At sample US AQI 240, the planner moves a 30-minute game into the available hall. Combining pickup and groceries reduces the entered route from 10 km to 7 km. The indoor card explains how an outdoor-venting hood carries cooking particles outside.
+2. Choose sample US AQI 42 and press **Update plan**. The game can stay outdoors. Switch back to 240 and update.
+3. Enter **We take the bus and the school hall is closed** and press **Ask SmogWise**. The planner drops the driving estimate, suggests using the existing bus journey, and postpones the game. Pickup stays at 15:00.
+4. Set **Outdoor-venting kitchen hood** to **Unavailable** and update. In this candle-burning household the indoor suggestion changes to leaving candles unlit, removing one source of smoke.
+
+## Chosen vertical and assumptions
+
+**Severe winter smog and urban air pollution.** The example follows a family coordinating a fixed school pickup, a grocery trip and a school game. The editable Delhi sample assumes zero extra budget, an available hall and no later game slot. Route distances come from the household. The travel impact is distance, and the school impact is scheduled outdoor minutes. Personal exposure and emissions would require additional measurements.
+
+## Approach and logic
+
+The browser retrieves a regional hourly forecast. Workers AI interprets a correction as a small set of proposed changes. The server checks each field and value before applying the correction. Chat and manual edits then use the same TypeScript function for school, travel and indoor recommendations. This keeps calculations reproducible when a family changes its routine. [Planner rules](src/planner.ts) · [Edit validation](src/plan-edit.ts) · [Five decision scenarios](acceptance/planner.cases.mjs)
+
+## Live forecasts and AI
+
+City results use GeoNames through Open-Meteo. Air quality uses Open-Meteo and CAMS regional model forecasts. The time shown is local to the selected city. [Air quality data](https://open-meteo.com/en/docs/air-quality-api) · [City search data](https://open-meteo.com/en/docs/geocoding-api)
 
 After selecting a forecast, choose a follow-up and press **Ask SmogWise**. The Worker sends the selected AQI, PM2.5 and predefined question to Cloudflare Workers AI. The forecast stays usable if inference is unavailable. The endpoint limits requests to 512 bytes and six valid follow-ups per minute per client IP at each Cloudflare location. Automated tests use a simulated model.
 
