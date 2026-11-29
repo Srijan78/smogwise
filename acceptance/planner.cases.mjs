@@ -72,3 +72,9 @@ test('closing the only hall during heavy smog postpones the game', () => {
   assert.equal(closed.pickupTime, '15:00');
   assert.deepEqual(closed.travel, open.travel);
 });
+
+test('bus errands honor fit and hood maintenance honors the spending cap', () => {
+  assert.equal(plan({transport:'bus', errandsFitPickup:false}).travel.action,'keep-pickup');
+  assert.equal(plan({extraBudget:0}).indoor.action,'use-venting-hood');
+  assert.equal(plan({extraBudget:1000}).indoor.action,'maintain-hood');
+});

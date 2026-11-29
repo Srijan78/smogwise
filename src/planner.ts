@@ -22,14 +22,12 @@ interface Forecast {
 
 function travel(profile: DayProfile) {
   const { separateKm, combinedKm } = profile;
+  if (profile.errandsFitPickup === false) return { action: "keep-pickup", kmSaved: null, reason: "Keep pickup separate. The grocery stop does not fit this journey." };
   if (profile.transport === null) return { action: "ask-transport", kmSaved: null, reason: "How will you travel for pickup?" };
   if (profile.transport !== "car") {
     return { action: "use-existing-trip", kmSaved: null, reason: "Use the existing journey for pickup. Add the grocery stop only if it fits the route and fare." };
   }
   if (profile.errandsFitPickup === null) return { action: "ask-fit", kmSaved: null, reason: "Does the grocery stop fit your pickup?" };
-  if (!profile.errandsFitPickup) {
-    return { action: "keep-pickup", kmSaved: null, reason: "The errand would interfere with the fixed pickup time." };
-  }
   if (separateKm === null || combinedKm === null || !Number.isFinite(separateKm) ||
       !Number.isFinite(combinedKm) || separateKm < 0 || combinedKm < 0) {
     return { action: "compare-routes", kmSaved: null, reason: "Enter both route distances to compare the journeys." };
@@ -43,8 +41,11 @@ function travel(profile: DayProfile) {
   };
 }
 
+const ZERO_EXTRA_COST = 0;
+
 function indoor(profile: DayProfile) {
   if (profile.outdoorVentingHood) {
+    if ((profile.extraBudget ?? 0) > ZERO_EXTRA_COST) return { action: "maintain-hood", extraCost: null, reason: "Use the outdoor-venting hood while cooking. If its manual calls for a replacement filter, compare its price with your extra budget of ₹" + profile.extraBudget + " before buying." };
     return { action: "use-venting-hood", reason: "Switch on the outdoor-venting hood when cooking to carry cooking particles outside.", extraCost: 0 };
   }
   if (profile.burnsCandles) {
