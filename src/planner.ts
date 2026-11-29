@@ -44,15 +44,18 @@ function travel(profile: DayProfile) {
 const ZERO_EXTRA_COST = 0;
 
 function indoor(profile: DayProfile) {
+  // Local exhaust carries cooking particles outside.
   if (profile.outdoorVentingHood) {
     if ((profile.extraBudget ?? 0) > ZERO_EXTRA_COST) return { action: "maintain-hood", extraCost: null, reason: "Use the outdoor-venting hood while cooking. If its manual calls for a replacement filter, compare its price with your extra budget of ₹" + profile.extraBudget + " before buying." };
     return { action: "use-venting-hood", reason: "Switch on the outdoor-venting hood when cooking to carry cooking particles outside.", extraCost: 0 };
   }
+  // Removing combustion at its source avoids candle smoke.
   if (profile.burnsCandles) {
     return { action: "skip-candles", reason: "Leave the candles unlit today to remove one source of indoor smoke.", extraCost: 0 };
   }
   if (profile.outdoorVentingHood === null || profile.burnsCandles === null) return { action: "ask-source", extraCost: 0, reason: "Does your household burn candles? Set this in Home to tailor the indoor plan." };
-  return { action: "check-sources", reason: "Check which cooking or smoke sources are present before choosing an indoor action.", extraCost: 0 };
+  // Source control: keep cooking oil below its smoke point.
+  return { action: "check-sources", reason: "Does anyone burn candles at another time of day? Update the candle setting in Home if so. When cooking, lower the heat if oil starts smoking.", extraCost: 0 };
 }
 
 function school(profile: DayProfile, forecast: Forecast) {

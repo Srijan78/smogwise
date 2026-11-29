@@ -78,3 +78,7 @@ test('bus errands honor fit and hood maintenance honors the spending cap', () =>
   assert.equal(plan({extraBudget:0}).indoor.action,'use-venting-hood');
   assert.equal(plan({extraBudget:1000}).indoor.action,'maintain-hood');
 });
+
+test('source follow-up links to an editable habit and offers free cooking advice', () => {
+  assert.match(plan({outdoorVentingHood:false,burnsCandles:false}).indoor.reason,/candle setting in Home.*lower the heat/);
+});
