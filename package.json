@@ -13,10 +13,12 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && wrangler deploy --dry-run --outdir dist",
     "lint": "biome lint --diagnostic-level=warn --error-on-warnings src public test acceptance",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm run lint && npm run coverage && npm run build",
+    "coverage": "c8 --all --src src --src public --extension .ts --extension .js --include \"src/**/*.ts\" --include \"public/**/*.js\" --reporter=text npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "c8": "12.0.0",
     "typescript": "7.0.2",
     "wrangler": "4.169.0"
   }

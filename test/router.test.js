@@ -23,3 +23,12 @@ test('a stalled model reaches the manual-edit fallback at the deadline', async t
  assert.equal(result.status,503);
  assert.match(await result.text(),/edit the plan manually/);
 });
+
+test('router handles missing routes, methods and sample rendering', async () => {
+ for(const [path,method,status] of [['/unknown','GET',404],['/planner','POST',405],['/planner','GET',200],['/api/status','HEAD',200]]) {
+  const response=await worker.fetch(new Request('https://example.org'+path,{method}),{});
+  assert.equal(response.status,status);
+  if(path==='/planner' && method==='GET') assert.match(await response.text(),/Delhi school day/);
+  if(method==='HEAD') assert.equal(await response.text(),'');
+ }
+});
