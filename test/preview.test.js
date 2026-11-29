@@ -10,3 +10,8 @@ test('live plans wait for household facts and later slot information', async () 
   assert.match(html, /Is a later slot available/);
   assert.doesNotMatch(html, /Switch on the outdoor-venting hood|no later slot today|value="15:00"/);
 });
+
+test('why explains the rejected car alternative for bus travel', async () => {
+ const html = await preview(new URLSearchParams('transport=bus')).text();
+ assert.match(html,/data-why="A car-distance saving would assume/);
+});

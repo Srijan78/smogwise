@@ -30,7 +30,13 @@ export function planEdit(request: Request, env: ExplanationBindings) {
     if (typeof input?.message !== "string" || !input.message.trim() || input.message.length > 300) {
       return error("Enter a message of up to 300 characters.", 400);
     }
-    const text = await infer(instructions, input.message);
+    const context = input.clarification;
+    if (context !== undefined && (!context || typeof context !== "object" ||
+        !("previous" in context) || typeof context.previous !== "string" || context.previous.length > 300 ||
+        !("question" in context) || typeof context.question !== "string" || context.question.length > 200)) {
+      return error("Invalid clarification context.", 400);
+    }
+    const text = await infer(instructions, context ? JSON.stringify({previous: context.previous, question: context.question, answer: input.message}) : input.message);
     const decision = JSON.parse(text.replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/gi, ""));
     if (decision?.kind === "why" && topics.includes(decision.topic)) {
       return Response.json({ kind: "why", topic: decision.topic });

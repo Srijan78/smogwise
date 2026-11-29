@@ -3,13 +3,14 @@ const chat = document.querySelector('#plan-chat');
 const message = chat.elements.message;
 const status = document.querySelector('#chat-status');
 let active;
+let clarification;
 
 function cancel() {
   active?.abort();
   status.textContent = '';
 }
 
-fields.addEventListener('input', cancel);
+fields.addEventListener('input', () => { clarification = undefined; cancel(); });
 message.addEventListener('input', cancel);
 chat.addEventListener('submit', async event => {
   event.preventDefault();
@@ -20,18 +21,20 @@ chat.addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/plan-edit', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: message.value.trim() }),
+      body: JSON.stringify({ message: message.value.trim(), clarification }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
     });
     const result = await response.json();
     if (signal.aborted) return;
     if (!response.ok) { status.textContent = result.error; return; }
+    clarification = undefined;
     if (result.kind === 'why') {
       const reasons = document.querySelectorAll('[data-topic]');
       status.textContent = Array.from(reasons)
         .filter(node => result.topic === 'all' || node.dataset.topic === result.topic)
-        .map(node => node.textContent).join(' ');
+        .map(node => node.dataset.why).join(' ');
     } else if (result.kind === 'clarify') {
+      clarification = { previous: message.value.trim(), question: result.message };
       status.textContent = result.message;
     } else {
       if (!fields.reportValidity()) { status.textContent = 'Check the highlighted field first.'; return; }
