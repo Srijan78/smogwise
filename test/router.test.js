@@ -11,3 +11,15 @@ test('static and dynamic routes share restrictive response policies', async () =
  }
  assert.match(response.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);
 });
+
+test('a stalled model reaches the manual-edit fallback at the deadline', async t => {
+ t.mock.timers.enable({apis:['setTimeout']});
+ let started;
+ const running=new Promise(resolve=>{started=resolve;});
+ const response=worker.fetch(new Request('https://example.org/api/plan-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Bus please'})}),{AI_LIMIT:{limit:async()=>({success:true})},AI:{run:()=>{started();return new Promise(()=>{});}}});
+ await running;
+ t.mock.timers.tick(20000);
+ const result=await response;
+ assert.equal(result.status,503);
+ assert.match(await result.text(),/edit the plan manually/);
+});

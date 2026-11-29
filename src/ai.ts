@@ -68,10 +68,14 @@ export async function handleAI(
 }
 
 async function generate(env: ExplanationBindings, system: string, user: string) {
-  const reply = await env.AI.run(MODEL, {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("AI deadline exceeded")), 20000);
+  });
+  const reply = await Promise.race([deadline, env.AI.run(MODEL, {
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     max_tokens: 256, chat_template_kwargs: { enable_thinking: false },
-  });
+  })]).finally(() => clearTimeout(timer));
   const text = (reply.choices?.[0]?.message?.content ?? reply.response)?.trim();
   if (!text) throw new Error("Empty model response");
   return text;
