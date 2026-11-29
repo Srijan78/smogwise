@@ -1,11 +1,10 @@
-import type { ExplanationBindings } from "./ai";
-import { explain } from "./explanation";
-import { planEdit } from "./plan-edit";
-import { InvalidForecastHour, liveContext } from "./live-context";
-import { preview } from "./preview";
+import type { ExplanationBindings } from "./ai.ts";
+import { explain } from "./explanation.ts";
+import { planEdit } from "./plan-edit.ts";
+import { InvalidForecastHour, liveContext } from "./live-context.ts";
+import { preview } from "./preview.ts";
 
-export default {
-  async fetch(request: Request, env: ExplanationBindings): Promise<Response> {
+async function route(request: Request, env: ExplanationBindings): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/api/explain") return explain(request, env);
@@ -33,5 +32,12 @@ export default {
       { headers: { "Cache-Control": "no-store" } },
     );
     return request.method === "HEAD" ? new Response(null, response) : response;
-  },
+}
+
+export default {
+  async fetch(request: Request, env: ExplanationBindings) {
+    const response = await route(request, env);
+    for (const [name,value] of Object.entries({"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Permissions-Policy": "camera=(), microphone=(), geolocation=()"})) response.headers.set(name,value);
+    return response;
+  }
 };

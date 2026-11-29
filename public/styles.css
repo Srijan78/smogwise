@@ -98,3 +98,15 @@ footer { margin-top: 1.5rem; border-top: 1px solid var(--line); padding: 1rem 0;
 @media (max-width: 700px) {
   .planner-layout { grid-template-areas: "settings" "plan"; }
 }
+
+.aqi-0 { background: #579c72; }
+
+.aqi-1 { background: #ddbb54; }
+
+.aqi-2 { background: #e39a60; }
+
+.aqi-3 { background: #c66565; }
+
+.aqi-4 { background: #96779d; }
+
+.aqi-5 { background: #754759; }
