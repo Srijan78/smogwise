@@ -7,23 +7,22 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main>
-    <h1>SmogWise</h1>
-    <p>A daily planning assistant for families and schools facing winter smog.</p>
-    <a href="/planner">Try the Delhi school-day planner →</a>
-    <section aria-labelledby="forecast-title">
-      <h2 id="forecast-title">Plan around the air forecast</h2>
+<header><a class="brand" href="/"><span class="mark" aria-hidden="true"></span>SmogWise</a><nav aria-label="Main"><a href="/" aria-current="page">Forecast</a><a href="/planner" >Day planner</a></nav></header>
+  <main><section class="hero"><div><h1>Your air forecast</h1>
+    <p>Plan school, travel and time at home around the air in your city.</p></div><div class="landscape" aria-hidden="true"><i></i><b></b><span></span></div></section>
+    <div class="layout"><section class="panel" aria-labelledby="forecast-title">
+      <h2 id="forecast-title">Find your forecast</h2>
       <form>
         <label for="query">City or town</label>
         <input id="query" name="query" type="search" value="Delhi" minlength="2" maxlength="100" required>
         <button type="submit">Find forecast</button>
       </form>
       <label for="city">Matching city</label>
-      <select id="city" disabled></select>
+      <select id="city" disabled><option>Search for a city first</option></select>
       <label for="hour">Activity time in the city</label>
-      <select id="hour" disabled></select>
+      <select id="hour" disabled><option>Select a city first</option></select>
       <p id="result" role="status">Search for your city to see the next 24 hours.</p>
-      <p><a id="live-plan" hidden href="/planner">Plan a household or school activity for this hour →</a></p>
+      <p><a id="live-plan" hidden href="/planner">Plan a household or school activity for this hour</a></p>
       <div id="follow-up" hidden>
         <label for="question">Ask about this forecast</label>
         <select id="question">
@@ -34,9 +33,13 @@
         <button type="button" id="explain">Ask SmogWise</button>
         <p id="answer" role="status"></p>
       </div>
-      <small>Regional model forecast from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. City search uses GeoNames.</small>
+      <small class="source">Regional model forecast from <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo and CAMS</a>. City search uses GeoNames.</small>
     </section>
-    <a href="/api/status">Check service status</a>
+    <aside><section class="panel"><h2>US AQI guide</h2>
+      <p class="subtitle">Match your forecast to its air quality category.</p>
+      <ul class="scale"><li><i style="background:#579c72"></i><span>Good</span><strong>0–50</strong></li><li><i style="background:#ddbb54"></i><span>Moderate</span><strong>51–100</strong></li><li><i style="background:#e39a60"></i><span>Unhealthy for sensitive groups</span><strong>101–150</strong></li><li><i style="background:#c66565"></i><span>Unhealthy</span><strong>151–200</strong></li><li><i style="background:#96779d"></i><span>Very unhealthy</span><strong>201–300</strong></li><li><i style="background:#754759"></i><span>Hazardous</span><strong>301+</strong></li></ul></section>
+      <section class="sample"><h2>Delhi school day</h2><p>Explore how a sample family adjusts pickup, a school game and indoor routines.</p><a href="/planner">Try the sample planner</a></section></aside></div>
+    <footer><span>SmogWise</span><a href="/api/status">Service status</a></footer>
   </main>
   <script type="module" src="/app.js"></script>
 </body>
