@@ -78,9 +78,8 @@ footer { margin-top: 1.5rem; border-top: 1px solid var(--line); padding: 1rem 0;
   .brand { font-size: 1.2rem; }
 }
 
-.planner-layout { grid-template-areas: "plan settings"; }
-.recommendations { grid-area: plan; }
-.settings { grid-area: settings; }
+.planner-layout { grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); }
+
 .settings h2 { margin-bottom: .85rem; }
 .setting-group { border-top: 1px solid var(--line); }
 .setting-group summary {
@@ -96,7 +95,7 @@ footer { margin-top: 1.5rem; border-top: 1px solid var(--line); padding: 1rem 0;
 .field.wide { grid-column: 1 / -1; }
 .settings button { width: 100%; }
 @media (max-width: 700px) {
-  .planner-layout { grid-template-areas: "settings" "plan"; }
+  .planner-layout { grid-template-columns: minmax(0,1fr); }
 }
 
 .aqi-0 { background: #579c72; }

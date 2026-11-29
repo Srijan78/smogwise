@@ -15,3 +15,9 @@ test('why explains the rejected car alternative for bus travel', async () => {
  const html = await preview(new URLSearchParams('transport=bus')).text();
  assert.match(html,/data-why="A car-distance saving would assume/);
 });
+
+test('settings and their submit precede the recommendations and chat', async () => {
+ const html=await preview(new URLSearchParams()).text();
+ const positions=['id="settings-title"','Update plan','id="plan"','id="plan-chat"'].map(text=>html.indexOf(text));
+ assert.ok(positions.every((p,i)=>p>=0 && (!i || p>positions[i-1])));
+});
