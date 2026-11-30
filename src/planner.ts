@@ -106,18 +106,24 @@ function indoor(profile: DayProfile) {
 			extraCost: 0,
 		};
 	}
-	if (profile.outdoorVentingHood === null || profile.burnsCandles === null)
+	if (profile.burnsCandles === null)
 		return {
 			action: "ask-source",
 			extraCost: 0,
 			reason:
 				"Does your household burn candles? Set this in Home to tailor the indoor plan.",
 		};
+	if (profile.outdoorVentingHood === null)
+		return {
+			action: "ask-hood",
+			extraCost: 0,
+			reason: "Is an outdoor-venting kitchen hood available? Set this in Home.",
+		};
 	// Source control: keep cooking oil below its smoke point.
 	return {
 		action: "check-sources",
 		reason:
-			"Does anyone burn candles at another time of day? Update the candle setting in Home if so. When cooking, lower the heat if oil starts smoking.",
+			"If your routine changes, update the candle setting in Home. When cooking, lower the heat if oil starts smoking.",
 		extraCost: 0,
 	};
 }

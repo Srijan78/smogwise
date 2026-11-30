@@ -96,3 +96,26 @@ test("source follow-up links to an editable habit and offers free cooking advice
 		/candle setting in Home.*lower the heat/,
 	);
 });
+
+for (const [hood, candles, action, question] of [
+	[true, true, "use-venting-hood", null],
+	[true, false, "use-venting-hood", null],
+	[true, null, "use-venting-hood", null],
+	[false, true, "skip-candles", null],
+	[false, false, "check-sources", null],
+	[false, null, "ask-source", "Does your household burn candles?"],
+	[null, true, "skip-candles", null],
+	[null, false, "ask-hood", "Is an outdoor-venting kitchen hood available?"],
+	[null, null, "ask-source", "Does your household burn candles?"],
+]) {
+	test(`indoor hood=${hood} candles=${candles}`, () => {
+		const result = plan({
+			outdoorVentingHood: hood,
+			burnsCandles: candles,
+		}).indoor;
+		assert.deepEqual(
+			[result.action, result.reason.match(/[^.?!]*\?/)?.[0] ?? null],
+			[action, question],
+		);
+	});
+}
