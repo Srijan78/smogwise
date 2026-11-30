@@ -19,7 +19,7 @@ Open the [Delhi school-day planner](https://smogwise.smogwise.workers.dev/planne
 
 ## Approach and logic
 
-The browser retrieves a regional hourly forecast. Workers AI interprets a correction as a small set of proposed changes. The server checks each field and value before applying the correction. Chat and manual edits then use the same TypeScript function for school, travel and indoor recommendations. This keeps calculations reproducible when a family changes its routine. [Planner rules](src/planner.ts) · [Edit validation](src/plan-edit.ts) · [Five decision scenarios](acceptance/planner.cases.mjs)
+The browser retrieves a regional hourly forecast. Workers AI interprets a correction as a small set of proposed changes. The server checks each field and value before applying the correction. Chat and manual edits then use the same TypeScript function for school, travel and indoor recommendations. This keeps calculations reproducible when a family changes its routine. [Planner rules](src/planner.ts) · [Edit validation](src/plan-edit.ts) · [Decision scenarios](acceptance/planner.cases.mjs)
 
 ## Live forecasts and AI
 
@@ -43,14 +43,18 @@ Run `npm run build` to type-check the Worker and create a local deployment bundl
 
 From a clean checkout, run `npm ci` followed by `npm run check`. This lints the application and tests, runs the offline test suite, checks TypeScript, and builds the production Worker in dry-run mode. GitHub Actions runs the same check on every push to main. The check requires no API keys.
 
-The planner renderer reads location and profile inputs in src/preview.ts. Rules live in src/planner.ts. src/plan-edit.ts validates conversational changes, while public/plan-edit.js applies them and displays explanations.
+The renderer in `src/preview.ts` passes URL inputs to `parseDayProfile()` in `src/profile.ts`. This shared module owns household defaults, field choices and numeric ranges. For example, an old URL with `minutes=200` uses 180 minutes. An AI correction proposing 200 minutes asks for a value in the 1–180 range before applying any changes.
+
+The Delhi sample starts with its fixture profile. Missing live household facts stay unknown. A confirmed outdoor-venting hood or candle habit can support immediate advice. When candles are ruled out and the hood is unknown, the planner asks about the hood. When both sources are ruled out it offers a free cooking action.
+
+Rules in `src/planner.ts` return an action ID identifying the rule, a recommendation and its explanation. The renderer displays those decisions. The AI adapter in `src/plan-edit.ts` validates edits against the shared profile constraints, and `public/plan-edit.js` applies accepted changes.
 
 Run `npm run check` to verify formatting and run the source-only coverage report. Unloaded browser modules count toward the totals.
 
 | Scope | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |
-| All application code | 70.64% | 85.00% | 92.59% |
-| Core (`src/`, including the planner, Worker, renderer and adapters) | 92.26% | 85.81% | 100.00% |
+| All application code | 71.08% | 86.77% | 93.10% |
+| Core (`src/`, including the planner, Worker, renderer and adapters) | 92.07% | 87.67% | 100.00% |
 | Browser modules (`public/*.js`) | 13.77% | 72.22% | 60.00% |
 
 `public/app.js` has no unit tests. The forecast helpers in `public/forecast.js` have direct unit tests. The UI tests execute `public/plan-edit.js` in a simulated browser context, and the coverage report attributes no lines to that module.
