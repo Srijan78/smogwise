@@ -130,6 +130,23 @@ test("every typed rule has a distinct explanation of its planning constraint", (
 			/more specific recommendation needs the missing information/,
 		);
 	}
-	for (const decision of [plan().school, plan().travel, plan().indoor])
+	for (const decision of [
+		plan().school,
+		plan({ transport: "bus" }).travel,
+		plan().indoor,
+	])
 		assert.equal(decision.explanation, ruleExplanations[decision.action]);
+});
+
+test("route explanations use the measured distances and handle missing inputs", () => {
+	for (const [combinedKm, saved, why] of [
+		[7, 3, /10 km to 7 km, saving 3 km/],
+		[12, -2, /10 km.*12 km and add 2 km/],
+		[10, 0, /Both routes cover 10 km/],
+		[null, null, /requires lengths for both/],
+	]) {
+		const travel = plan({ separateKm: 10, combinedKm }).travel;
+		assert.equal(travel.kmSaved, saved);
+		assert.match(travel.explanation, why);
+	}
 });

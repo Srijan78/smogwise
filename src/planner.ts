@@ -55,11 +55,14 @@ export const ruleExplanations = {
 } as const;
 type ActionId = keyof typeof ruleExplanations;
 // The action ID identifies the rule for tests, rendering and explanations.
-type Decision = { action: ActionId; reason: string };
+type Decision = { action: ActionId; reason: string; explanation?: string };
 function withExplanation<T extends Decision>(
 	decision: T,
 ): T & { explanation: string } {
-	return { ...decision, explanation: ruleExplanations[decision.action] };
+	return {
+		...decision,
+		explanation: decision.explanation ?? ruleExplanations[decision.action],
+	};
 }
 function travel(profile: DayProfile): Decision & { kmSaved: number | null } {
 	const { separateKm, combinedKm } = profile;
@@ -113,6 +116,12 @@ function travel(profile: DayProfile): Decision & { kmSaved: number | null } {
 	return {
 		action: kmSaved > 0 ? "combine-trips" : "keep-route",
 		kmSaved,
+		explanation:
+			kmSaved === 0
+				? `Both routes cover ${separateKm} km. Combining them offers no distance saving.`
+				: kmSaved > 0
+					? `The grocery stop fits pickup. Combining the trips cuts driving from ${separateKm} km to ${combinedKm} km, saving ${kmSaved} km.`
+					: `Separate trips cover ${separateKm} km. Combining them would take ${combinedKm} km and add ${Math.abs(kmSaved)} km, so keep the shorter route.`,
 		reason: `Separate outings cover ${separateKm} km. Combining them covers ${combinedKm} km, giving ${difference}.`,
 	};
 }
