@@ -1,3 +1,4 @@
+import { parseDayProfile } from "../src/profile.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { planEdit } from "../src/plan-edit.ts";
@@ -36,7 +37,9 @@ test("rejects the entire correction when one field is unsupported or invalid", a
 			kind: "edit",
 			changes: { transport: "bus", ...change },
 		});
-		assert.equal(response.status, 422);
+		if ("budget" in change || "minutes" in change)
+			assert.equal((await response.json()).kind, "clarify");
+		else assert.equal(response.status, 422);
 	}
 });
 
@@ -71,4 +74,26 @@ test("malformed model output returns an actionable error without any changes", a
 	});
 	assert.equal(response.status, 503);
 	assert.match((await response.json()).error, /edit the plan manually/);
+});
+
+test("URL and AI share bounds with explicit recovery policies", async () => {
+	for (const [key, field, value, expected] of [
+		["minutes", "gameMinutes", 200, 180],
+		["minutes", "gameMinutes", 30, 30],
+		["budget", "extraBudget", -1, 0],
+		["separate", "separateKm", 2000, 1000],
+		["combined", "combinedKm", 5, 5],
+		["transport", "transport", "bus", "bus"],
+	]) {
+		const profile = parseDayProfile(
+			new URLSearchParams({ [key]: String(value) }),
+			{ city: "London", localTime: "12:00" },
+			"live",
+		);
+		assert.equal(profile[field], expected);
+		const reply = await (
+			await interpret({ kind: "edit", changes: { [key]: value } })
+		).json();
+		assert.equal(reply.kind, value === expected ? "edit" : "clarify");
+	}
 });

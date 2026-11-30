@@ -1,43 +1,12 @@
 import { error, handleAI, type ExplanationBindings } from "./ai.ts";
 
-const choices: Record<string, readonly string[]> = {
-	transport: ["bus", "car"],
-	hall: ["closed", "open"],
-	hood: ["absent", "available"],
-	candles: ["Yes", "no"],
-	fits: ["Yes", "no"],
-};
-const limits: Record<string, number> = {
-	budget: 1000,
-	minutes: 180,
-	combined: 1000,
-	separate: 1000,
-};
+import { choices, ranges, numericField, validChange } from "./profile.ts";
 const topics = ["school", "travel", "indoor", "all"];
-
-function validChange(key: string, value: unknown) {
-	if (Object.hasOwn(choices, key))
-		return typeof value === "string" && choices[key].includes(value);
-	if (key === "pickup")
-		return (
-			typeof value === "string" &&
-			/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)
-		);
-	if (
-		!Object.hasOwn(limits, key) ||
-		typeof value !== "number" ||
-		!Number.isFinite(value)
-	)
-		return false;
-	if (key === "minutes" && (!Number.isInteger(value) || value < 1))
-		return false;
-	return value >= 0 && value <= limits[key];
-}
 
 const instructions = `Interpret the user's correction to a day plan. Output one JSON object.
 For explicit changes return {"kind":"edit","changes":{...}}. Include ONLY fields explicitly changed.
 Allowed enum fields: ${JSON.stringify(choices)}. pickup is a 24h HH:MM string. Numeric fields:
-minutes (game duration 1-180), budget (extra INR), separate (km), combined (km).
+Ranges: ${JSON.stringify(ranges)}. minutes (whole game minutes), budget (extra INR), separate (km), combined (km).
 For questions asking why return {"kind":"why","topic":"school"|"travel"|"indoor"|"all"}.
 A hypothetical question is not a correction. For unclear or unsupported requests return
 {"kind":"clarify","message":"one short clarifying question"}. Never guess times or change a forecast.
@@ -102,13 +71,23 @@ export function planEdit(request: Request, env: ExplanationBindings) {
 				!changes ||
 				typeof changes !== "object" ||
 				Array.isArray(changes) ||
-				!Object.keys(changes).length ||
-				!Object.entries(changes).every(([k, v]) => validChange(k, v))
+				!Object.keys(changes).length
 			) {
 				return error(
 					"I couldn't apply that correction. Please specify the field and its new value.",
 					422,
 				);
+			}
+			for (const [key, value] of Object.entries(changes)) {
+				if (validChange(key, value)) continue;
+				if (numericField(key) && typeof value === "number") {
+					const [min, max] = ranges[key];
+					return Response.json({
+						kind: "clarify",
+						message: `What value between ${min} and ${max} should I use for ${key}?`,
+					});
+				}
+				return error("Please specify a supported field and value.", 422);
 			}
 			return Response.json({ kind: "edit", changes });
 		},
