@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sample from "../fixtures/delhi-school-day.json" with { type: "json" };
-import { planDay } from "../src/planner.ts";
+import { planDay, ruleExplanations } from "../src/planner.ts";
 
 // Both fixtures describe the same city and activity hour. Only the AQI changes.
 function plan(changes = {}, forecast = sample.forecasts.good) {
@@ -119,3 +119,17 @@ for (const [hood, candles, action, question] of [
 		);
 	});
 }
+
+test("every typed rule has a distinct explanation of its planning constraint", () => {
+	const entries = Object.entries(ruleExplanations);
+	assert.equal(new Set(entries.map(([, why]) => why)).size, entries.length);
+	for (const [id, why] of entries) {
+		assert.ok(why.length > 25, id);
+		assert.doesNotMatch(
+			why,
+			/more specific recommendation needs the missing information/,
+		);
+	}
+	for (const decision of [plan().school, plan().travel, plan().indoor])
+		assert.equal(decision.explanation, ruleExplanations[decision.action]);
+});

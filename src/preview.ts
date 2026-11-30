@@ -36,32 +36,6 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
 	} = profile;
 	const bus = profile.transport === null ? null : profile.transport === "bus";
 	const plan = planDay(profile, forecast);
-	const alternatives: Record<string, string> = {
-		"keep-pickup": "A combined outing conflicts with the fixed pickup.",
-		"combine-trips":
-			"Separate trips require more driving than the combined route.",
-		"keep-route": "Combining these routes would not shorten the journey.",
-		"use-existing-trip":
-			"A car-distance saving would assume a car journey you do not take.",
-		"play-indoors":
-			"Outdoor play would keep the game in the forecast pollution.",
-		"play-outdoors":
-			"The forecast does not call for automatically cancelling this game.",
-		postpone: "Moving indoors needs an available hall.",
-		"adapt-game":
-			"Keeping strenuous play unchanged would overlook sensitive participants.",
-		"use-venting-hood":
-			"Leaving the exhaust off misses a way to remove cooking particles at source.",
-		"maintain-hood":
-			"Buying a filter without checking the manual and price could waste the household budget.",
-		"skip-candles":
-			"Ventilating after burning a candle still introduces smoke indoors.",
-		"check-sources":
-			"Hood and candle advice both depend on sources or equipment you do not report.",
-	};
-	const explanation = (action: string) =>
-		alternatives[action] ??
-		"A more specific recommendation needs the missing information first.";
 	// All rendered values are static labels, validated numbers or planner-owned text.
 	return new Response(
 		`<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -104,9 +78,9 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
       <button type="submit">Update plan</button>
     </form></section>
     <section class="panel recommendations" aria-labelledby="plan"><h2 id="plan">Your day plan</h2>
-    <article class="advice school"><span class="symbol" aria-hidden="true">☀</span><div><h3>School game</h3><p data-topic="school" data-why="${explanation(plan.school.action)}">${plan.school.reason}</p></div></article>
-    <article class="advice travel"><span class="symbol" aria-hidden="true">⇄</span><div><h3>Pickup and groceries</h3><p data-topic="travel" data-why="${explanation(plan.travel.action)}">${plan.travel.reason}</p></div></article>
-    <article class="advice indoor"><span class="symbol" aria-hidden="true">⌂</span><div><h3>Indoor air</h3><p data-topic="indoor" data-why="${explanation(plan.indoor.action)}">${plan.indoor.reason}</p></div></article>
+    <article class="advice school"><span class="symbol" aria-hidden="true">☀</span><div><h3>School game</h3><p data-topic="school" data-why="${plan.school.explanation}">${plan.school.reason}</p></div></article>
+    <article class="advice travel"><span class="symbol" aria-hidden="true">⇄</span><div><h3>Pickup and groceries</h3><p data-topic="travel" data-why="${plan.travel.explanation}">${plan.travel.reason}</p></div></article>
+    <article class="advice indoor"><span class="symbol" aria-hidden="true">⌂</span><div><h3>Indoor air</h3><p data-topic="indoor" data-why="${plan.indoor.explanation}">${plan.indoor.reason}</p></div></article>
     <form id="plan-chat"><label for="change">Change or explain this plan</label>
     <input id="change" name="message" placeholder="We take the bus and the hall is closed" maxlength="300" required>
     <button type="submit">Ask SmogWise</button></form><p id="chat-status" role="status"></p>

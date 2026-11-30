@@ -20,7 +20,48 @@ interface Forecast {
 	usAqi: number | null;
 }
 
-function travel(profile: DayProfile) {
+export const ruleExplanations = {
+	"keep-pickup": "A combined outing conflicts with the fixed pickup.",
+	"combine-trips":
+		"Separate trips require more driving than the combined route.",
+	"keep-route": "Combining these routes would not shorten the journey.",
+	"use-existing-trip":
+		"A car-distance saving would assume a car journey you do not take.",
+	"play-indoors": "Outdoor play would keep the game in the forecast pollution.",
+	"play-outdoors":
+		"The forecast does not call for automatically cancelling this game.",
+	postpone: "Moving indoors needs an available hall.",
+	"adapt-game":
+		"Keeping strenuous play unchanged would overlook sensitive participants.",
+	"use-venting-hood":
+		"Leaving the exhaust off misses a way to remove cooking particles at source.",
+	"maintain-hood":
+		"Buying a filter without checking the manual and price could waste the household budget.",
+	"skip-candles":
+		"Ventilating after burning a candle still introduces smoke indoors.",
+	"check-sources":
+		"Hood and candle advice both depend on sources or equipment you do not report.",
+	"ask-hood": "Cooking exhaust advice depends on whether a hood vents outside.",
+	"ask-source": "Leaving candles unlit only helps if the household burns them.",
+	"ask-fit": "A shorter grocery route still has to fit the pickup schedule.",
+	"ask-transport":
+		"Comparing car kilometres requires knowing the pickup transport.",
+	"compare-routes": "A distance saving requires lengths for both journeys.",
+	"check-forecast":
+		"A game-hour decision needs a forecast matching the place and time.",
+	"ask-hall": "Moving indoors requires a room the school can actually use.",
+	"check-slot":
+		"Rescheduling needs an available hour with a suitable forecast.",
+} as const;
+type ActionId = keyof typeof ruleExplanations;
+// The action ID identifies the rule for tests, rendering and explanations.
+type Decision = { action: ActionId; reason: string };
+function withExplanation<T extends Decision>(
+	decision: T,
+): T & { explanation: string } {
+	return { ...decision, explanation: ruleExplanations[decision.action] };
+}
+function travel(profile: DayProfile): Decision & { kmSaved: number | null } {
 	const { separateKm, combinedKm } = profile;
 	if (profile.errandsFitPickup === false)
 		return {
@@ -78,7 +119,7 @@ function travel(profile: DayProfile) {
 
 const ZERO_EXTRA_COST = 0;
 
-function indoor(profile: DayProfile) {
+function indoor(profile: DayProfile): Decision & { extraCost: number | null } {
 	// Local exhaust carries cooking particles outside.
 	if (profile.outdoorVentingHood) {
 		if ((profile.extraBudget ?? 0) > ZERO_EXTRA_COST)
@@ -128,7 +169,10 @@ function indoor(profile: DayProfile) {
 	};
 }
 
-function school(profile: DayProfile, forecast: Forecast) {
+function school(
+	profile: DayProfile,
+	forecast: Forecast,
+): Decision & { outdoorMinutes: number | null } {
 	const aqi = forecast.usAqi;
 	if (
 		aqi === null ||
@@ -198,8 +242,8 @@ export function planDay(profile: DayProfile, forecast: Forecast) {
 	return {
 		pickupTime: profile.pickupTime,
 		extraBudget: profile.extraBudget,
-		travel: travel(profile),
-		indoor: indoor(profile),
-		school: school(profile, forecast),
+		travel: withExplanation(travel(profile)),
+		indoor: withExplanation(indoor(profile)),
+		school: withExplanation(school(profile, forecast)),
 	};
 }
