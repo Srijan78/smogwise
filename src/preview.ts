@@ -77,7 +77,7 @@ export function preview(params: URLSearchParams, live?: LiveContext) {
         </div></details>
       <button type="submit">Update plan</button>
     </form></section>
-    <section class="panel recommendations" aria-labelledby="plan"><h2 id="plan">Your day plan</h2>
+    <section class="panel recommendations" aria-labelledby="plan"><h2 id="plan" tabindex="-1">Your day plan</h2>
     <article class="advice school"><span class="symbol" aria-hidden="true">☀</span><div><h3>School game</h3><p data-topic="school" data-why="${plan.school.explanation}">${plan.school.reason}</p></div></article>
     <article class="advice travel"><span class="symbol" aria-hidden="true">⇄</span><div><h3>Pickup and groceries</h3><p data-topic="travel" data-why="${plan.travel.explanation}">${plan.travel.reason}</p></div></article>
     <article class="advice indoor"><span class="symbol" aria-hidden="true">⌂</span><div><h3>Indoor air</h3><p data-topic="indoor" data-why="${plan.indoor.explanation}">${plan.indoor.reason}</p></div></article>

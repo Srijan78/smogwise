@@ -57,6 +57,6 @@ Run `npm run check` to verify formatting and run the source-only coverage report
 | Core (`src/`, including the planner, Worker, renderer and adapters) | 92.07% | 87.67% | 100.00% |
 | Browser modules (`public/*.js`) | 13.77% | 72.22% | 60.00% |
 
-`public/app.js` has no unit tests. The forecast helpers in `public/forecast.js` have direct unit tests. The UI tests execute `public/plan-edit.js` in a simulated browser context, and the coverage report attributes no lines to that module.
+`public/app.js` has no unit tests. A Chromium regression test delays one city forecast until a second city is selected, checks the active planner link, and verifies keyboard focus after a chat edit. Run `npx playwright-core install chromium` and `npm run test:browser` to reproduce the CI browser check. The forecast helpers in `public/forecast.js` have direct unit tests. The UI tests execute `public/plan-edit.js` in a simulated browser context, and the coverage report attributes no lines to that module.
 
 Production dependencies have zero known vulnerabilities; the development dependency tree has four moderate findings that do not ship in the Worker bundle.
